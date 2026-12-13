@@ -195,6 +195,8 @@ I've been developing Bylaw for the last few weeks, and it has now reached V1. Th
 - **A [VS Code extension](https://marketplace.visualstudio.com/items?itemName=Bylaw.bylaw)** that shows errors and warnings when you save a file and previews the JSON each policy compiles to. You can also right-click to convert existing policy JSON to Bylaw or to generate behaviour tests, and it adds snippets and keyword highlighting. In a workspace you haven't trusted, it checks files in restricted mode.
 - **Argument completion** for keywords, plus `Test-Bylaw`, which checks files without building them and returns each diagnostic as an object.
 
+![Visual Studio Code Bylaw example](/content/images/2026/vscode-bylaw-example.png){: .align-center}
+
 Here's the storage policy from earlier as it's written in Bylaw V1:
 
 ```powershell
