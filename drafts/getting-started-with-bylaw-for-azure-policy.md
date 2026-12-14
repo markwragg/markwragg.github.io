@@ -183,7 +183,9 @@ Snippets are only part of what the extension does. It also gives you:
 The snippets and highlighting work on their own. The checks, preview, conversion and test commands need PowerShell 7.2 or later and the Bylaw module, which you installed earlier. If you also have Microsoft's PowerShell extension running with Bylaw imported, Tab completion suggests resource types, field aliases and effects as you type.
 
 ![VSCode Bylaw problem example](/content/images/2026/vscode-bylaw-problem.png)
-*In the above example, the Effect parameter is defined but not used in the template (it is hard coded to deny). The Bylaw extension highlights this by underlining the parameter and reports the issue in the Problem pane of VSCode.*{: .text-center}
+
+*In the above example, the Effect parameter is defined but not used in the template (it is hard coded to deny). The Bylaw extension highlights this by underlining the parameter and reports the issue in the Problem pane of VSCode.*
+{: .text-center}
 
 ### Starting from the Policy Gallery
 
