@@ -6,7 +6,7 @@ header:
   overlay_image: "/content/images/2026/bylaw-banner-dark.jpg"
   overlay_filter: 0.3
   teaser: "/content/images/2026/bylaw-banner-dark.jpg"
-date: '2026-12-14 09:00:00'
+date: '2026-12-15 09:00:00'
 tags:
 - powershell
 - pester
@@ -166,9 +166,23 @@ Conversion isn't just a best guess. `ConvertTo-Bylaw` compiles each file it writ
 
 A built-in policy's name is its GUID, and the converted file keeps it. If you're using a built-in as a starting point for your own policy, rename it to something meaningful (and update the `Properties` to match).
 
-### Using the VSCode snippets
+### Using the VSCode extension
 
-If you have the VSCode extension installed, open a new file, save it as `something.bylaw.ps1` and start typing `bylaw-`. You'll get a list of snippets: `bylaw-policy` gives you a skeleton policy, and there are variations for the more complex effects (`bylaw-policy-modify`, `bylaw-policy-auditifnotexists`, `bylaw-policy-deployifnotexists`), as well as `bylaw-initiative`. There are also snippets for each of the individual keywords (`bylaw-require`, `bylaw-each`, `bylaw-count` and so on) for when you're filling in the body of a policy.
+If you have the VSCode extension installed, open a new file, save it as `something.bylaw.ps1` and start typing `bylaw-`. You'll get a list of snippets: `bylaw-policy` gives you a skeleton policy, and there are variations for the more complex effects (`bylaw-policy-modify`, `bylaw-policy-auditifnotexists`, `bylaw-policy-deployifnotexists`), as well as `bylaw-initiative`. Press Tab to move between the parts you need to fill in. The policy's name starts out as the file's name. There are also snippets for each of the individual keywords (`bylaw-require`, `bylaw-each`, `bylaw-count` and so on) for when you're filling in the body of a policy, and `bylaw-test` snippets for writing tests.
+
+![VSCode Bylaw snippets example](/content/images/2026/vscode-bylaw-snippets.png)
+
+Snippets are only part of what the extension does. It also gives you:
+
+- **Errors and warnings as you save.** Each time you open or save a `.bylaw.ps1` file, the extension checks it with `Test-Bylaw`. Problems are underlined in the code and listed in the Problems panel, and each code links to its documentation. You find a mistyped alias or a missing parameter while you're writing, not when you next run a build. **Bylaw: Check Workspace**, from the command palette, checks every file in the project the way a full build does.
+- **A live preview of the compiled policy.** The preview button at the top right of a Bylaw file opens the Azure Policy JSON it compiles to alongside it, and the preview updates every time you save. If you deploy with Bicep, **Bylaw: Show Compiled Bicep** shows the Bicep instead. Nothing is written to disk, so you can see exactly what Bylaw is generating without running `Build-Bylaw`.
+- **Right-click conversion.** Right-click a policy definition's JSON file in the explorer and choose **Convert to Bylaw** to get the `.bylaw.ps1` equivalent next to it. This does the same as `ConvertTo-Bylaw`. You can select several files at once.
+- **Generated tests.** **Create Behaviour Test** in the same menu writes a Pester test file for the policy, using `New-BylawTest` (covered in [Testing your policies](#testing-your-policies) below).
+- **Keyword highlighting.** VSCode's PowerShell grammar doesn't colour words like `Policy`, `Require` and `Must`. The extension highlights them the same way your theme colours commands, so the structure of a policy is easy to see.
+
+The snippets and highlighting work on their own. The checks, preview, conversion and test commands need PowerShell 7.2 or later and the Bylaw module, which you installed earlier. If you also have Microsoft's PowerShell extension running with Bylaw imported, Tab completion suggests resource types, field aliases and effects as you type.
+
+![VSCode Bylaw problem example](/content/images/2026/vscode-bylaw-problem.png)
 
 ### Starting from the Policy Gallery
 

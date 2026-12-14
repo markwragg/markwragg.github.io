@@ -6,7 +6,7 @@ header:
   overlay_image: "/content/images/2026/bylaw-banner-dark-2.jpg"
   overlay_filter: 0.3
   teaser: "/content/images/2026/bylaw-banner-dark-2.jpg"
-date: '2026-12-14 09:00:00'
+date: '2026-12-17 09:00:00'
 tags:
 - powershell
 - azure
