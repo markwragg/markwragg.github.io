@@ -50,17 +50,7 @@ The tutorial's first custom policy denies virtual machines in the (expensive) G 
 
 The JSON has no `name`, so we give it one with `-Name`. This becomes the policy's definition name in Azure. Bylaw converts it, but warns us about two things:
 
-```text
-WARNING: input [ConvertTo-Bylaw] BYL6016
-  The definition has no display name, which Bylaw requires, so its display name is 'require-vm-skus-not-g-series', from -Name. Change DisplayName to describe what it requires.
-  See https://bylaw.cloud/1.2/reference/Diagnostics-BYL6xxx/#byl6016
-
-WARNING: input [ConvertTo-Bylaw] BYL6012
-  The definition has no mode, so it is converted as Mode = 'Indexed': Azure treats a policy without a mode as Indexed. If it was deployed with New-AzPolicyDefinition, which uses All when the mode is missing, set Mode = 'All' to match.
-  See https://bylaw.cloud/1.2/reference/Diagnostics-BYL6xxx/#byl6012
-
-Converted 1 of 1 definition into policies, in 5.6s.
-```
+![ConvertTo-Bylaw warning that the policy has no display name or mode](/content/images/2026/bylaw-tutorial-convert-g-series.png){: .align-center}
 
 In the tutorial, the display name, description and category are typed into the portal rather than being part of the JSON, so we just need to add them to the `Properties` block. Here's the file with those filled in, using the values from the tutorial:
 
@@ -105,12 +95,7 @@ $vms = @(
 $vms | Test-BylawCompliance -Policy $policy | Format-Table Resource, Result, Reason
 ```
 
-```text
-Resource Result       Reason
--------- ------       ------
-vm-d2s   Compliant    The policy applies, and its if condition is false.
-vm-g5    NonCompliant The if condition is true: Azure denies a request that would make it so.
-```
+![Test-BylawCompliance showing a compliant D-series VM and a non-compliant G-series VM](/content/images/2026/bylaw-tutorial-test-g-series.png){: .align-center}
 
 Notice that the VM size is set in `properties.hardwareProfile.vmSize`, not `sku.name`. A VM doesn't have a `sku` property at all: the `sku.name` alias is one of Azure's quirks, and actually reads `hardwareProfile.vmSize`. I only found this out because my first test, with a `sku` property, came back as compliant. That's the kind of thing you'd normally only discover after deploying a policy and wondering why it never denies anything.
 
@@ -317,17 +302,7 @@ Now let's build it:
 Build-Bylaw ./policies -OutputPath ./definitions
 ```
 
-```text
-WARNING: policies\storage-locations.bylaw.ps1:11 [Must] BYL3040
-  Mode is All but the rule checks 'location'. Policies on tags or location usually want Mode = 'Indexed', so resources that don't support them aren't evaluated (ADR-0016).
-  See https://bylaw.cloud/1.2/reference/Diagnostics-BYL3xxx/#byl3040
-
-policies\storage-locations.bylaw.ps1:11 [Param] BYL3020
-  Parameter 'AllowedLocations' is used but not declared. Add a Parameter AllowedLocations declaration.
-  See https://bylaw.cloud/1.2/reference/Diagnostics-BYL3xxx/#byl3020
-
-Build-Bylaw: Build failed with 1 error, shown above.
-```
+![Build-Bylaw failing because the AllowedLocations parameter is not declared](/content/images/2026/bylaw-tutorial-undeclared-parameter.png){: .align-center}
 
 The error is expected. The rule uses a parameter that we haven't declared, because the declaration is in the tutorial's other string, `$parameters`. In JSON you'd only find this out when Azure rejects the definition. Bylaw catches it at build time and tells you which line uses the parameter.
 
@@ -360,11 +335,7 @@ $parameters = @'
 
 I've set `mode` to `All` here, because that's what `New-AzPolicyDefinition` uses when you don't specify one, so it's what the tutorial actually deploys. The parameter is now declared, but the warning about the mode remains:
 
-```text
-WARNING: input [ConvertTo-Bylaw] BYL6009
-  The converted file compiles with a warning at line 20, BYL3040: Mode is All but the rule checks 'location'. Policies on tags or location usually want Mode = 'Indexed', so resources that don't support them aren't evaluated (ADR-0016).
-  See https://bylaw.cloud/1.2/reference/Diagnostics-BYL6xxx/#byl6009
-```
+![ConvertTo-Bylaw warning that a location policy should use Indexed mode](/content/images/2026/bylaw-tutorial-convert-storage-locations.png){: .align-center}
 
 This is Bylaw pointing out a genuine issue with the tutorial's policy. With `Mode = 'All'`, Azure evaluates every resource in scope against a location policy, including resource types that don't have a location. Microsoft's own guidance is to use `Indexed` for policies that check tags or location. So, let's take its advice and change the mode:
 
@@ -436,11 +407,7 @@ To convert it, we wrap the array in a `properties` object, along with the catego
 '@ | ConvertTo-Bylaw -Name 'vm-policy-set' -OutputPath ./policies
 ```
 
-```text
-WARNING: input [ConvertTo-Bylaw] BYL6010
-  2 member(s) have no policyDefinitionReferenceId, so they are named after their policies: '2a0e14a6-b0a6-4fab-991a-187a4f81c498', '464dbb85-3d5f-4a1d-bb09-95a9b5dd19cf'. Azure generates one for a member without it, so if the initiative is already deployed, set -ReferenceId to the ID Azure gave each member: assignments, exemptions and non-compliance messages refer to members by it.
-  See https://bylaw.cloud/1.2/reference/Diagnostics-BYL6xxx/#byl6010
-```
+![ConvertTo-Bylaw warning that the initiative members have no reference IDs](/content/images/2026/bylaw-tutorial-convert-initiative.png){: .align-center}
 
 The tutorial doesn't set a reference ID for either member, so Azure would generate them. Reference IDs are how assignments, exemptions and non-compliance messages refer to the members of an initiative, so it's better to choose them yourself than to work with generated IDs. Here's the converted file:
 
@@ -467,11 +434,7 @@ Initiative 'vm-policy-set' {
 
 But when we build it, we get something more interesting:
 
-```text
-WARNING: policies\vm-policy-set.bylaw.ps1:18 [PolicyDefinition] BYL3132
-  PolicyDefinition '464dbb85-3d5f-4a1d-bb09-95a9b5dd19cf' includes built-in policy '[Deprecated]: Require SQL Server version 12.0' (464dbb85-3d5f-4a1d-bb09-95a9b5dd19cf), which is deprecated: Microsoft no longer maintains it. Use the policy that replaces it, often named in its display name, or remove the member.
-  See https://bylaw.cloud/1.2/reference/Diagnostics-BYL3xxx/#byl3132
-```
+![Build-Bylaw warning that an initiative member is a deprecated built-in policy](/content/images/2026/bylaw-tutorial-deprecated-member.png){: .align-center}
 
 Bylaw ships with a snapshot of all of Azure's built-in policies, so it checks every built-in member of an initiative. Here it tells us the second member is deprecated. Looking at that GUID, I would never have known that it was a policy for SQL Server either, which seems an odd thing to have in a VM policy set!
 
@@ -542,15 +505,7 @@ The tutorial adds "Add or replace a tag on resources" twice, with different para
 
 Let's build it:
 
-```text
-WARNING: policies\get-secure.bylaw.ps1:16 [PolicyDefinition] BYL3132
-  PolicyDefinition 'endpoint-protection' includes built-in policy '[Deprecated]: Endpoint protection should be installed on your machines' (1f7c564c-0a90-4d44-b7e1-9d456cffaee8), which is deprecated: Microsoft no longer maintains it. Use the policy that replaces it, often named in its display name, or remove the member.
-  See https://bylaw.cloud/1.2/reference/Diagnostics-BYL3xxx/#byl3132
-
-WARNING: policies\get-secure.bylaw.ps1:25 [PolicyDefinition] BYL3132
-  PolicyDefinition 'disk-encryption' includes built-in policy '[Deprecated]: Virtual machines should encrypt temp disks, caches, and data flows between Compute and Storage resources' (0961003e-5a0a-4549-abde-af6a37f2724d), which is deprecated: Microsoft no longer maintains it. Use the policy that replaces it, often named in its display name, or remove the member.
-  See https://bylaw.cloud/1.2/reference/Diagnostics-BYL3xxx/#byl3132
-```
+![Build-Bylaw warning that two Get Secure members are deprecated built-in policies](/content/images/2026/bylaw-tutorial-get-secure.png){: .align-center}
 
 Two more of the tutorial's policies are deprecated. The disk encryption policy has been replaced by separate policies for Windows and Linux, [Windows virtual machines should enable Azure Disk Encryption or EncryptionAtHost](https://bylaw.cloud/gallery/builtin/3dc5edcd-002d-444c-b216-e123bbfa37c0/) and [Linux virtual machines should enable Azure Disk Encryption or EncryptionAtHost](https://bylaw.cloud/gallery/builtin/ca88aadc-6e2b-416c-9de2-5a0f01d1693f/). There's no direct replacement for the endpoint protection policy, so we'll remove it. The disk encryption entries become:
 
@@ -568,9 +523,7 @@ With all of the tutorial's examples converted and fixed, we can build the whole 
 Build-Bylaw ./policies -OutputPath ./definitions -Restricted -WarningsAsErrors
 ```
 
-```text
-Built 4 policies and 2 initiatives from policies into definitions: 6 written, 0 unchanged, in 5.0s.
-```
+![Build-Bylaw building every policy and initiative without warnings](/content/images/2026/bylaw-tutorial-build-all.png){: .align-center}
 
 The `definitions` folder now contains the JSON for each policy and initiative, ready to deploy with `New-AzPolicyDefinition` and `New-AzPolicySetDefinition` as the tutorial does, or with Bicep, Terraform or EPAC. From here the rest of the tutorial (assigning the initiative, checking compliance and adding an exclusion) works exactly as written.
 
