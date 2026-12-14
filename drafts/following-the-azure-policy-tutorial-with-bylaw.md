@@ -1,6 +1,6 @@
 ---
 title: >
-  Create and manage policies to enforce compliance with Bylaw
+  Following the official Microsoft Azure Policy tutorial with Bylaw
 header:
   show_overlay_excerpt: false
   overlay_image: "/content/images/2026/bylaw-banner-dark-2.jpg"
