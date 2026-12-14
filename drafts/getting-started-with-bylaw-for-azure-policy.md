@@ -215,27 +215,21 @@ You might have spotted that I've misspelt `minimumTlsVersion`. This is one of th
 Build-Bylaw ./policies -OutputPath ./definitions
 ```
 
-```text
-policies\storage-require-tls.bylaw.ps1:16 [Field] BYL2001
-  Field 'minimumTlsVerison' of 'Microsoft.Storage/storageAccounts' is not in the alias snapshot. Did you mean 'minimumTlsVersion'? Use Field <name> -AllowUnknownAlias if the alias is newer than the snapshot, or refresh it with Update-BylawAliasCache.
-  See https://bylaw.cloud/1.2/reference/Diagnostics-BYL2xxx/#byl2001
-
-Build-Bylaw: Build failed with 1 error, shown above.
-```
+![Build-Bylaw reporting a misspelt alias, with a suggested correction](/content/images/2026/bylaw-build-error.png){: .align-center}
 
 Bylaw checks every field against a snapshot of Azure's policy aliases that ships with the module, so it can catch this offline, without needing to log in to Azure. The error tells you the file and line, suggests the alias you probably meant, and links to documentation explaining the error. If you have the VSCode extension installed, you'll see the same error underlined in the editor as soon as you save the file.
 
 If you're not sure what a field is called, you can search the aliases for a resource type with `Get-BylawAlias`:
 
 ```powershell
-Get-BylawAlias 'Microsoft.Storage/storageAccounts' -Name '*tls*'
+Get-BylawAlias 'Microsoft.Storage/storageAccounts' -Name '*tls*' | Format-Table Field, Alias
 ```
+
+![Get-BylawAlias listing the TLS aliases for storage accounts](/content/images/2026/bylaw-get-alias.png){: .align-center}
 
 Fix the typo and build again:
 
-```text
-Built 1 policy from policies into definitions: 1 written, 0 unchanged, in 1.8s.
-```
+![Build-Bylaw building the policy successfully](/content/images/2026/bylaw-build-success.png){: .align-center}
 
 <details markdown="1">
 <summary>The compiled JSON</summary>
@@ -315,12 +309,7 @@ $bad  = @{ type = 'Microsoft.Storage/storageAccounts'; name = 'stbad';  properti
 $good, $bad | Test-BylawCompliance -Policy $policy | Format-Table Resource, Result, Reason
 ```
 
-```text
-Resource Result       Reason
--------- ------       ------
-stgood   Compliant    The policy applies, and its if condition is false.
-stbad    NonCompliant The if condition is true: Azure reports it as non-compliant.
-```
+![Test-BylawCompliance showing one compliant and one non-compliant storage account](/content/images/2026/bylaw-test-compliance.png){: .align-center}
 
 The example resources are written in the same shape as Azure Resource Manager returns them, so you can also export real resources from Azure and test against those.
 
@@ -376,13 +365,11 @@ Bylaw adds three assertions to Pester: `Should -BeCompliantWith`, `Should -Viola
 
 Run them with `Invoke-Pester`:
 
-```text
-Describing Storage accounts should require TLS 1.2 or later
-  [+] complies 670ms
-  [+] is audited when minimumTlsVersion is other-value 30ms
-  [+] doesn't apply to a virtual network 18ms
-Tests Passed: 3, Failed: 0, Skipped: 0, Inconclusive: 0, NotRun: 0
+```powershell
+Invoke-Pester ./policies -Output Detailed
 ```
+
+![Invoke-Pester running the generated tests, all passing](/content/images/2026/bylaw-pester.png){: .align-center}
 
 `New-BylawTest` also accepts policy definition JSON, so you can write tests for your existing policies before converting them, then run the same tests against the converted versions to show they still behave the same.
 
