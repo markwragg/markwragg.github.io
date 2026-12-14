@@ -168,7 +168,7 @@ A built-in policy's name is its GUID, and the converted file keeps it. If you're
 
 ### Using the VSCode extension
 
-If you have the VSCode extension installed, open a new file, save it as `something.bylaw.ps1` and start typing `bylaw-`. You'll get a list of snippets: `bylaw-policy` gives you a skeleton policy, and there are variations for the more complex effects (`bylaw-policy-modify`, `bylaw-policy-auditifnotexists`, `bylaw-policy-deployifnotexists`), as well as `bylaw-initiative`. Press Tab to move between the parts you need to fill in. The policy's name starts out as the file's name. There are also snippets for each of the individual keywords (`bylaw-require`, `bylaw-each`, `bylaw-count` and so on) for when you're filling in the body of a policy, and `bylaw-test` snippets for writing tests.
+If you have the [VSCode extension](https://marketplace.visualstudio.com/items?itemName=bylaw.bylaw) installed, open a new file, save it as `something.bylaw.ps1` and start typing `bylaw-`. You'll get a list of snippets: `bylaw-policy` gives you a skeleton policy, and there are variations for the more complex effects (`bylaw-policy-modify`, `bylaw-policy-auditifnotexists`, `bylaw-policy-deployifnotexists`), as well as `bylaw-initiative`. Press Tab to move between the parts you need to fill in. The policy's name starts out as the file's name. There are also snippets for each of the individual keywords (`bylaw-require`, `bylaw-each`, `bylaw-count` and so on) for when you're filling in the body of a policy, and `bylaw-test` snippets for writing tests.
 
 ![VSCode Bylaw snippets example](/content/images/2026/vscode-bylaw-snippets.png)
 
