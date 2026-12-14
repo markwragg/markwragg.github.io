@@ -26,3 +26,7 @@ h2 {
 p {
     margin-bottom: 2em;
 }
+// Let long inline code (aliases, paths) wrap on narrow screens instead of widening the page
+.page__content :not(pre) > code {
+    overflow-wrap: anywhere;
+}
