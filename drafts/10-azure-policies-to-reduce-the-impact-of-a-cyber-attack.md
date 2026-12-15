@@ -3,9 +3,9 @@ title: >
   10 Azure Policies to reduce the risk and impact of a cyber attack, written in Bylaw
 header:
   show_overlay_excerpt: false
-  overlay_image: "/content/images/2026/bylaw-banner-dark-3.jpg"
+  overlay_image: "/content/images/2026/bylaw-banner-10-policies.jpg"
   overlay_filter: 0.3
-  teaser: "/content/images/2026/bylaw-banner-dark-3.jpg"
+  teaser: "/content/images/2026/bylaw-banner-10-policies.jpg"
 tags:
 - powershell
 - azure
